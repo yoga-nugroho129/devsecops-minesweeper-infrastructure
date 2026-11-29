@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: minesweeper
-          image: docker.io/yoganugroho129/devsecops-minesweeper:12
+          image: docker.io/yoganugroho129/devsecops-minesweeper:19
           imagePullPolicy: IfNotPresent
 
           ports:
