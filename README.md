@@ -36,11 +36,11 @@ The **DevSecOps Minesweeper** project uses a **two-repository architecture** to 
 
 The environment runs across **3 VPS nodes** (each provisioned with **2 vCPU**, **4 GB RAM**, **60 GB storage**, **Ubuntu 24.04.5 LTS**):
 
-| Node / Alias | Internal IP | Role | Installed Components |
-| :--- | :--- | :--- | :--- |
-| `vps1-cicd` | — | CI/CD Server | Jenkins (native + Docker Agent Plugin), Docker Engine, SonarQube, PostgreSQL, Trivy |
-| `vps2-control` | `10.3.8.25` | Kubernetes Control Plane | K3s Server, Argo CD, Monitoring Stack (`kube-prometheus-stack`) |
-| `vps3-worker` | `10.3.18.187` | Kubernetes Worker | K3s Agent, Application Pods, Node Exporter |
+| Node / Alias | Role | Installed Components |
+| :--- | :--- | :--- |
+| `vps1-cicd` | CI/CD Server | Jenkins (native + Docker Agent Plugin), Docker Engine, SonarQube, PostgreSQL, Trivy |
+| `vps2-control` | Kubernetes Control Plane | K3s Server, Argo CD, Monitoring Stack (`kube-prometheus-stack`) |
+| `vps3-worker` | Kubernetes Worker | K3s Agent, Application Pods, Node Exporter |
 
 ```text
                     GitHub
@@ -88,7 +88,7 @@ devsecops-minesweeper-infrastructure/
 │   │   ├── baseline.yml             # APT update/safe upgrade & essential packages (curl, git, ca-certificates)
 │   │   ├── docker.yml               # Docker Engine, Buildx, and Compose plugin installation on vps1-cicd
 │   │   ├── k3s-server.yml           # K3s control plane installation on vps2-control
-│   │   └── k3s-agent.yml            # K3s worker installation & cluster join to 10.3.8.25:6443
+│   │   └── k3s-agent.yml            # K3s worker installation & cluster join to vps2-control (port 6443)
 │   ├── roles/
 │   └── site.yml                     # Master playbook importing all provisioning playbooks
 ├── ci/
@@ -122,7 +122,7 @@ Ansible automates repeatable server setup across all three VPS nodes from `ansib
   1. `playbooks/baseline.yml` — Updates APT cache, runs safe upgrades, and installs `curl`, `git`, and `ca-certificates` on all hosts.
   2. `playbooks/docker.yml` — Installs Docker CE, CLI, `containerd.io`, `docker-buildx-plugin`, and `docker-compose-plugin` on `cicd`, and adds `ubuntu` to the `docker` group.
   3. `playbooks/k3s-server.yml` — Installs and enables the `k3s` server service on `kubernetes_control`.
-  4. `playbooks/k3s-agent.yml` — Retrieves the node token from `kubernetes_control` and joins `kubernetes_worker` to `https://10.3.8.25:6443`.
+  4. `playbooks/k3s-agent.yml` — Retrieves the node token from `kubernetes_control` and joins `kubernetes_worker` to the K3s control plane (`vps2-control:6443`).
 
 ### Usage
 ```bash

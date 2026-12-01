@@ -36,11 +36,11 @@ Project **DevSecOps Minesweeper** menggunakan **arsitektur dua repository** yang
 
 Infrastruktur berjalan di atas **3 node VPS** (masing-masing berspesifikasi **2 vCPU**, **4 GB RAM**, **60 GB storage**, **Ubuntu 24.04.5 LTS**):
 
-| Node / Alias | IP Internal | Peran | Komponen Terpasang |
-| :--- | :--- | :--- | :--- |
-| `vps1-cicd` | — | CI/CD Server | Jenkins (native + Docker Agent Plugin), Docker Engine, SonarQube, PostgreSQL, Trivy |
-| `vps2-control` | `10.3.8.25` | Kubernetes Control Plane | K3s Server, Argo CD, Monitoring Stack (`kube-prometheus-stack`) |
-| `vps3-worker` | `10.3.18.187` | Kubernetes Worker | K3s Agent, Pod Aplikasi, Node Exporter |
+| Node / Alias | Peran | Komponen Terpasang |
+| :--- | :--- | :--- |
+| `vps1-cicd` | CI/CD Server | Jenkins (native + Docker Agent Plugin), Docker Engine, SonarQube, PostgreSQL, Trivy |
+| `vps2-control` | Kubernetes Control Plane | K3s Server, Argo CD, Monitoring Stack (`kube-prometheus-stack`) |
+| `vps3-worker` | Kubernetes Worker | K3s Agent, Pod Aplikasi, Node Exporter |
 
 ```text
                     GitHub
@@ -88,7 +88,7 @@ devsecops-minesweeper-infrastructure/
 │   │   ├── baseline.yml             # Update/safe upgrade APT & paket esensial (curl, git, ca-certificates)
 │   │   ├── docker.yml               # Instalasi Docker Engine, Buildx, & Compose plugin di vps1-cicd
 │   │   ├── k3s-server.yml           # Instalasi K3s control plane di vps2-control
-│   │   └── k3s-agent.yml            # Instalasi K3s worker & join cluster ke 10.3.8.25:6443
+│   │   └── k3s-agent.yml            # Instalasi K3s worker & join cluster ke vps2-control (port 6443)
 │   ├── roles/
 │   └── site.yml                     # Playbook utama yang mengimpor seluruh playbook provisioning
 ├── ci/
@@ -122,7 +122,7 @@ Ansible digunakan untuk mengotomatisasi setup awal ketiga VPS secara konsisten d
   1. `playbooks/baseline.yml` — Memperbarui APT cache, menjalankan safe upgrade, serta menginstal `curl`, `git`, dan `ca-certificates` di seluruh host.
   2. `playbooks/docker.yml` — Menginstal Docker CE, CLI, `containerd.io`, `docker-buildx-plugin`, dan `docker-compose-plugin` pada host `cicd`, serta menambahkan user `ubuntu` ke grup `docker`.
   3. `playbooks/k3s-server.yml` — Menginstal dan mengaktifkan layanan `k3s` server pada `kubernetes_control`.
-  4. `playbooks/k3s-agent.yml` — Mengambil node token dari `kubernetes_control` dan menggabungkan `kubernetes_worker` ke `https://10.3.8.25:6443`.
+  4. `playbooks/k3s-agent.yml` — Mengambil node token dari `kubernetes_control` dan menggabungkan `kubernetes_worker` ke control plane K3s (`vps2-control:6443`).
 
 ### Cara Menjalankan
 ```bash
