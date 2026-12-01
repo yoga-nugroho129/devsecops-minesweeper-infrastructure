@@ -17,7 +17,7 @@ spec:
                 /
                 node_memory_MemTotal_bytes
               )
-            ) > 85
+            ) > 65
           for: 5m
           labels:
             severity: warning
